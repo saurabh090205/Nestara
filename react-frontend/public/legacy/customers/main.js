@@ -156,7 +156,13 @@ async function updateCartBadge() {
     const data = await res.json();
     const items = data.cart?.items || [];
     const total = items.reduce((s, i) => s + (i.quantity || 1), 0);
-    document.querySelectorAll('.cart-icon .navbar-badge').forEach(b => b.textContent = total);
+    document.querySelectorAll('.cart-icon .navbar-badge').forEach(b => {
+      b.textContent = total > 99 ? '99+' : total;
+      b.style.display = total > 0 ? 'flex' : 'none';
+    });
+    // Also update index.html's cart-count badge
+    const cc = document.getElementById('cart-count');
+    if (cc) { cc.textContent = total > 99 ? '99+' : total; cc.style.display = total > 0 ? 'flex' : 'none'; }
   } catch(e) { /* silent */ }
 }
 
@@ -875,8 +881,16 @@ function toggleWishlist(product, btn) {
 function updateWishlistCount() {
   const badges = document.querySelectorAll('.wishlist-icon .navbar-badge');
   badges.forEach(badge => {
-    badge.textContent = wishlist.length;
+    const count = wishlist.length;
+    badge.textContent = count > 99 ? '99+' : count;
+    badge.style.display = count > 0 ? 'flex' : 'none';
   });
+  // Also update index.html's wishlist-count badge
+  const wc = document.getElementById('wishlist-count');
+  if (wc) {
+    wc.textContent = wishlist.length > 99 ? '99+' : wishlist.length;
+    wc.style.display = wishlist.length > 0 ? 'flex' : 'none';
+  }
 }
 
 /* ========================================

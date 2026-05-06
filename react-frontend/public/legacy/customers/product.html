@@ -280,17 +280,19 @@
       <a href="contact.html">Contact</a>
     </div>
     <div class="navbar-icons">
-      <a href="wishlist.html" class="navbar-icon">
+      <a href="wishlist.html" class="navbar-icon wishlist-icon" aria-label="Wishlist">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
         </svg>
+        <span class="navbar-badge" id="nav-wishlist-badge" style="display:none"></span>
       </a>
-      <a href="cart.html" class="navbar-icon">
+      <a href="cart.html" class="navbar-icon cart-icon" aria-label="Cart">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="9" cy="21" r="1"></circle>
           <circle cx="20" cy="21" r="1"></circle>
           <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
         </svg>
+        <span class="navbar-badge" id="nav-cart-badge" style="display:none"></span>
       </a>
       <div class="theme-toggle" onclick="toggleTheme()">
         <span class="theme-toggle-icon moon-icon">🌙</span>
@@ -576,13 +578,33 @@
         window.location.href = 'cart.html?buyNow=true';
       };
 
-      window.toggleWishlistBtn = function toggleWishlistBtn() {
+      window.toggleWishlistBtn = async function toggleWishlistBtn() {
         if (!product) return;
         const id = idOf(product);
         const wishlist = getWishlist();
         const index = wishlist.findIndex((item) => String(item.id) === String(id));
-        if (index > -1) wishlist.splice(index, 1);
-        else wishlist.push({ id, name: product.name, price: '₹' + Number(product.price).toLocaleString('en-IN'), image: product.image });
+        const token = localStorage.getItem('eco_token');
+        if (index > -1) {
+          wishlist.splice(index, 1);
+          if (token) {
+            try {
+              await fetch(API + '/wishlist/' + id, {
+                method: 'DELETE',
+                headers: { 'Authorization': 'Bearer ' + token }
+              });
+            } catch {}
+          }
+        } else {
+          wishlist.push({ id, name: product.name, price: '₹' + Number(product.price).toLocaleString('en-IN'), image: product.image });
+          if (token) {
+            try {
+              await fetch(API + '/wishlist/' + id, {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + token }
+              });
+            } catch {}
+          }
+        }
         localStorage.setItem('wishlistItems', JSON.stringify(wishlist));
         renderApiProduct();
       };
@@ -594,6 +616,9 @@
           return;
         }
         const id = idOf(product);
+        const salePrice = product.isOnSale && product.discount > 0
+          ? Math.round(Number(product.price) * (1 - product.discount / 100))
+          : null;
         document.title = product.name + ' | NESTARA';
         container.innerHTML = `
           <div class="product-split">
@@ -602,8 +627,12 @@
               <div class="product-breadcrumb"><a href="index.html">Home</a><span>/</span><a href="shop.html">Shop</a><span>/</span>${product.category || ''}</div>
               <h1 class="product-name">${product.name || ''}</h1>
               <p class="product-category">${product.category || ''}</p>
-              <p class="product-price-large">₹${Number(product.price || 0).toLocaleString('en-IN')}</p>
-              <p class="product-price-note">Free shipping across India</p>
+              ${salePrice
+                ? `<p class="product-price-large" style="color:#e74c3c">₹${salePrice.toLocaleString('en-IN')} <span style="font-size:18px;text-decoration:line-through;color:var(--muted)">₹${Number(product.price).toLocaleString('en-IN')}</span></p>
+                   <p class="product-price-note" style="color:#e74c3c">${product.discount}% off · Free shipping across India</p>`
+                : `<p class="product-price-large">₹${Number(product.price || 0).toLocaleString('en-IN')}</p>
+                   <p class="product-price-note">Free shipping across India</p>`
+              }
               <p class="product-description">${product.description || ''}</p>
               <div class="quantity-section"><span class="quantity-label">Quantity</span><div class="quantity-selector"><button class="quantity-btn" onclick="updateQuantity(-1)">−</button><span class="quantity-value" id="quantity">1</span><button class="quantity-btn" onclick="updateQuantity(1)">+</button></div></div>
               <div class="product-actions"><button class="add-to-cart-btn" onclick="addToCart()">Add to Cart</button><button class="buy-now-btn" onclick="buyNow()">Buy Now</button></div>
@@ -613,6 +642,38 @@
       }
 
       refreshProduct();
+    })();
+  </script>
+  <script>
+    (function initNavBadges() {
+      function updateBadge(id, count) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (count > 0) { el.textContent = count > 99 ? '99+' : count; el.style.display = 'flex'; }
+        else { el.style.display = 'none'; }
+      }
+      function refreshWishlist() {
+        const items = JSON.parse(localStorage.getItem('wishlistItems') || '[]');
+        updateBadge('nav-wishlist-badge', items.length);
+      }
+      async function refreshCart() {
+        const token = localStorage.getItem('eco_token');
+        if (token) {
+          try {
+            const res = await fetch('http://localhost:5000/api/cart', { headers: { 'Authorization': 'Bearer ' + token } });
+            const data = await res.json();
+            const total = (data.cart?.items || []).reduce((s, i) => s + (i.quantity || 1), 0);
+            updateBadge('nav-cart-badge', total); return;
+          } catch {}
+        }
+        const cart = JSON.parse(localStorage.getItem('nestara_cart') || '[]');
+        updateBadge('nav-cart-badge', cart.reduce((s, i) => s + (i.quantity || 1), 0));
+      }
+      refreshWishlist(); refreshCart();
+      window.addEventListener('storage', function(e) {
+        if (e.key === 'wishlistItems') refreshWishlist();
+        if (e.key === 'nestara_cart') refreshCart();
+      });
     })();
   </script>
 </body>

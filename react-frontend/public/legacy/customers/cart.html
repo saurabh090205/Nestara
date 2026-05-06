@@ -412,7 +412,7 @@
      /* Pay Button */
      .pay-btn {
        width: 100%; padding: 18px; background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
-       color: #000; border: none; border-radius: 10px;
+       color: #c0b23d; border: none; border-radius: 10px;
        font-size: 13px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
        cursor: pointer; transition: all 0.4s cubic-bezier(0.2, 1, 0.3, 1);
        margin-top: 8px; box-shadow: 0 6px 24px rgba(201, 169, 110, 0.35);
@@ -602,12 +602,13 @@
           <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
         </div>
       </div>
-      <a href="wishlist.html" style="color: var(--text-main); position: relative;">
+      <a href="wishlist.html" style="color: var(--text-main); position: relative; display:flex; align-items:center;">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+        <span id="nav-wishlist-badge" style="position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;background:var(--gold);color:#000;font-size:9px;font-weight:700;display:none;align-items:center;justify-content:center;border-radius:50%;padding:0 2px;"></span>
       </a>
-      <a href="cart.html" style="color: var(--text-main); position: relative;">
+      <a href="cart.html" style="color: var(--text-main); position: relative; display:flex; align-items:center;">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
-        <span class="cart-count" id="cartCount">0</span>
+        <span class="cart-count" id="cartCount" style="display:none">0</span>
       </a>
     </div>
   </nav>
@@ -1751,5 +1752,31 @@ function formatPrice(amount) {
         els.cardExpiry.setAttribute('pattern', '^(0[1-9]|1[0-2])\\/\\d{2}$');
       });
    </script>
+  <script>
+    (function initNavBadges() {
+      function updateBadge(id, count) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (count > 0) { el.textContent = count > 99 ? '99+' : count; el.style.display = 'flex'; }
+        else { el.style.display = 'none'; }
+      }
+      function refreshWishlist() {
+        updateBadge('nav-wishlist-badge', JSON.parse(localStorage.getItem('wishlistItems') || '[]').length);
+      }
+      async function refreshCart() {
+        const token = localStorage.getItem('eco_token');
+        if (token) {
+          try {
+            const res = await fetch('http://localhost:5000/api/cart', { headers: { 'Authorization': 'Bearer ' + token } });
+            const data = await res.json();
+            const total = (data.cart?.items || []).reduce((s, i) => s + (i.quantity || 1), 0);
+            updateBadge('cartCount', total); return;
+          } catch {}
+        }
+        updateBadge('cartCount', JSON.parse(localStorage.getItem('nestara_cart') || '[]').reduce((s, i) => s + (i.quantity || 1), 0));
+      }
+      refreshWishlist(); refreshCart();
+    })();
+  </script>
 </body>
 </html>
