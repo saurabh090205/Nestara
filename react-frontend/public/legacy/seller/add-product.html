@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Product - NESTARA Seller Panel</title>
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --bg-panel: #1e1e1e;
+            --bg-card: #2a2a2a;
+            --gold: #d4af37;
+            --gold-hover: #b5952f;
+            --text-main: #f5f5f5;
+            --text-muted: #aaaaaa;
+            --border-color: #333333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background-color: var(--bg-panel);
+            border-right: 1px solid var(--border-color);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 24px;
+            letter-spacing: 4px;
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 40px;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        .nav-link {
+            padding: 15px 25px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--gold);
+            background-color: rgba(212, 175, 55, 0.1);
+            border-left: 3px solid var(--gold);
+        }
+
+        .logout-btn {
+            color: var(--danger);
+            border-top: 1px solid var(--border-color);
+            margin-top: auto;
+        }
+
+        .logout-btn:hover {
+            color: #fff;
+            background-color: rgba(231, 76, 60, 0.1);
+            border-left-color: var(--danger);
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .header {
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        .header h1 {
+            font-family: 'Times New Roman', Times, serif;
+            font-weight: normal;
+            font-size: 32px;
+        }
+
+        /* Form Styles */
+        .form-container {
+            background-color: var(--bg-panel);
+            padding: 40px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            max-width: 900px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 25px;
+        }
+
+        .form-row .form-group {
+            margin-bottom: 0;
+        }
+
+        label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select,
+        textarea {
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 12px 15px;
+            border-radius: 4px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--gold);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        /* Custom File Upload */
+        .file-upload-area {
+            border: 2px dashed var(--border-color);
+            background-color: var(--bg-dark);
+            padding: 40px;
+            text-align: center;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .file-upload-area:hover {
+            border-color: var(--gold);
+            background-color: rgba(212, 175, 55, 0.05);
+        }
+
+        .file-upload-area input[type="file"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-upload-text {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        .file-upload-text span {
+            color: var(--gold);
+            text-decoration: underline;
+        }
+
+        /* Buttons */
+        .btn-submit {
+            background-color: var(--gold);
+            color: var(--bg-dark);
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 20px;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--gold-hover);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">NESTARA</div>
+        <a href="dashboard.html" class="nav-link">DASHBOARD</a>
+        <a href="orders.html" class="nav-link">ORDERS</a>
+        <a href="add-product.html" class="nav-link active">ADD PRODUCT</a>
+        <a href="manage-products.html" class="nav-link">MANAGE PRODUCTS</a>
+        <a href="offers.html" class="nav-link">OFFERS</a>
+        <a href="../customers/login.html" class="nav-link logout-btn" onclick="sellerLogout(event)">LOGOUT</a>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>Add New Product</h1>
+            <p style="color: var(--text-muted);">Expand your collection with a new piece.</p>
+        </div>
+
+        <div class="form-container">
+            <form action="#" method="POST" enctype="multipart/form-data">
+                
+                <div class="form-group">
+                    <label for="productName">Product Name</label>
+                    <input type="text" id="productName" name="productName" placeholder="e.g. Green Velvet Chesterfield Sofa" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" name="category" required>
+                            <option value="" disabled selected>Select Category</option>
+                            <option value="sofas">Sofas</option>
+                            <option value="chairs">Chairs</option>
+                            <option value="tables">Tables</option>
+                            <option value="lighting">Lighting</option>
+                            <option value="storage">Storage</option>
+                            <option value="beds">Beds</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="room">Room Designation</label>
+                        <select id="room" name="room" required>
+                            <option value="" disabled selected>Select Room</option>
+                            <option value="living">Living Room</option>
+                            <option value="bedroom">Bedroom</option>
+                            <option value="dining">Dining Room</option>
+                            <option value="garden">Garden / Outdoor</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="price">Price ($)</label>
+                        <input type="number" id="price" name="price" placeholder="0.00" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="stock">Stock Quantity</label>
+                        <input type="number" id="stock" name="stock" placeholder="0" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Product Description</label>
+                    <textarea id="description" name="description" placeholder="Describe the materials, design, and dimensions..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Product Image</label>
+                    <div class="file-upload-area">
+                        <input type="file" id="productImage" name="productImage" accept="image/*" required>
+                        <p class="file-upload-text">Drag and drop an image, or <span>browse</span></p>
+                        <p style="font-size: 12px; color: var(--text-muted); margin-top: 10px;">Recommended size: 800x800px (JPG, PNG)</p>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">Publish Product</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function sellerLogout(event) {
+            event.preventDefault();
+            localStorage.removeItem('eco_token');
+            localStorage.removeItem('eco_user');
+            window.location.href = '../customers/login.html';
+        }
+
+        (function apiAddProduct() {
+            const API = 'http://localhost:5000/api';
+            const token = localStorage.getItem('eco_token');
+            const currentUser = JSON.parse(localStorage.getItem('eco_user') || 'null');
+            if (!token || currentUser?.role !== 'seller') window.location.href = '../customers/login.html';
+            const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+            const form = document.querySelector('form');
+            const editId = localStorage.getItem('editProductId');
+
+            async function imageToDataUrl(file) {
+                if (!file) return '';
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            async function loadEditProduct() {
+                if (!editId) return;
+                const res = await fetch(API + '/products/' + editId);
+                const data = await res.json();
+                if (!res.ok || !data.product) return;
+                const p = data.product;
+                document.getElementById('productName').value = p.name || '';
+                document.getElementById('category').value = String(p.category || '').toLowerCase();
+                document.getElementById('room').value = String(p.room || '').toLowerCase();
+                document.getElementById('price').value = p.price || 0;
+                document.getElementById('stock').value = p.stock || 0;
+                document.getElementById('description').value = p.description || '';
+                document.querySelector('.btn-submit').textContent = 'Update Product';
+                document.getElementById('productImage').required = false;
+            }
+
+            form.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const image = await imageToDataUrl(document.getElementById('productImage').files[0]);
+                const payload = {
+                    name: document.getElementById('productName').value.trim(),
+                    category: document.getElementById('category').value,
+                    room: document.getElementById('room').value,
+                    price: Number(document.getElementById('price').value),
+                    stock: Number(document.getElementById('stock').value),
+                    description: document.getElementById('description').value.trim()
+                };
+                if (image) payload.image = image;
+                const res = await fetch(API + '/products' + (editId ? '/' + editId : ''), {
+                    method: editId ? 'PUT' : 'POST',
+                    headers,
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    alert(data.message || 'Failed to save product');
+                    return;
+                }
+                localStorage.removeItem('editProductId');
+                window.location.href = 'manage-products.html';
+            });
+
+            document.addEventListener('DOMContentLoaded', loadEditProduct);
+            loadEditProduct();
+        })();
+    </script>
+</body>
+</html>

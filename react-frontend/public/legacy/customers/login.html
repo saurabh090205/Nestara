@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Login | NESTARA</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+        :root {
+            --bg-off: #121417;
+            --bg-on: #1c1f24;
+            --gold: #e6b800;
+            --gold-light: #f9d423;
+            --text-main: #f4f0ec;
+            --text-muted: #888888;
+        }
+
+        body {
+            background-color: var(--bg-off);
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+            margin: 0;
+            overflow-x: hidden;
+            transition: background-color 0.6s ease;
+        }
+
+        .login-title {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+        }
+
+        /* --- FLOATING PARTICLES/STARS --- */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+            opacity: 0;
+        }
+
+        body[data-on="false"] .star {
+            animation-play-state: running;
+        }
+
+        body[data-on="true"] .star {
+            opacity: 0.1;
+            animation: fadeOut 1s ease forwards;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            50% {
+                transform: translateY(-100px) translateX(20px);
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.3;
+            }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+            }
+        }
+
+        .star:nth-child(1) { width: 3px; height: 3px; left: 10%; top: 80%; animation-delay: 0s; }
+        .star:nth-child(2) { width: 2px; height: 2px; left: 20%; top: 90%; animation-delay: 1s; }
+        .star:nth-child(3) { width: 4px; height: 4px; left: 30%; top: 85%; animation-delay: 0.5s; }
+        .star:nth-child(4) { width: 2px; height: 2px; left: 40%; top: 95%; animation-delay: 1.5s; }
+        .star:nth-child(5) { width: 3px; height: 3px; left: 50%; top: 88%; animation-delay: 0.8s; }
+        .star:nth-child(6) { width: 2px; height: 2px; left: 60%; top: 92%; animation-delay: 1.2s; }
+        .star:nth-child(7) { width: 4px; height: 4px; left: 70%; top: 82%; animation-delay: 0.3s; }
+        .star:nth-child(8) { width: 3px; height: 3px; left: 80%; top: 90%; animation-delay: 1.8s; }
+        .star:nth-child(9) { width: 2px; height: 2px; left: 90%; top: 85%; animation-delay: 0.6s; }
+        .star:nth-child(10) { width: 3px; height: 3px; left: 15%; top: 75%; animation-delay: 2s; }
+        .star:nth-child(11) { width: 2px; height: 2px; left: 25%; top: 95%; animation-delay: 1.1s; }
+        .star:nth-child(12) { width: 4px; height: 4px; left: 35%; top: 80%; animation-delay: 0.9s; }
+        .star:nth-child(13) { width: 3px; height: 3px; left: 45%; top: 88%; animation-delay: 1.4s; }
+        .star:nth-child(14) { width: 2px; height: 2px; left: 55%; top: 92%; animation-delay: 0.4s; }
+        .star:nth-child(15) { width: 3px; height: 3px; left: 65%; top: 78%; animation-delay: 1.7s; }
+        .star:nth-child(16) { width: 2px; height: 2px; left: 75%; top: 95%; animation-delay: 0.7s; }
+        .star:nth-child(17) { width: 4px; height: 4px; left: 85%; top: 82%; animation-delay: 1.3s; }
+        .star:nth-child(18) { width: 3px; height: 3px; left: 95%; top: 90%; animation-delay: 0.2s; }
+        .star:nth-child(19) { width: 2px; height: 2px; left: 5%; top: 85%; animation-delay: 1.9s; }
+        .star:nth-child(20) { width: 3px; height: 3px; left: 12%; top: 92%; animation-delay: 1.6s; }
+
+        /* --- THE LAMP --- */
+        .lamp-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .lamp-svg {
+            width: 250px;
+            height: auto;
+            overflow: visible;
+        }
+
+        .pull-string {
+            cursor: pointer;
+            transform-origin: top;
+            transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .pull-string:active {
+            transform: scaleY(1.15) translateY(5px);
+        }
+
+        .bulb-glow {
+            opacity: 0;
+            fill: #fff0a8;
+            filter: blur(25px);
+            transition: opacity 0.4s ease;
+        }
+        body[data-on="true"] .bulb-glow {
+            opacity: 0.8;
+        }
+        body[data-on="true"] .lamp-shade {
+            fill: #ffffff;
+            filter: drop-shadow(0px -10px 30px rgba(255, 240, 168, 0.5));
+        }
+        
+        body[data-on="true"] .lamp-hint {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .lamp-hint {
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        /* --- THE LOGIN BOX (GLASSMORPHISM) --- */
+        .login-wrapper {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            
+            /* Slide up from bottom */
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(30px); 
+            transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            pointer-events: none;
+        }
+
+        /* Active State */
+        .login-wrapper.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0); /* Slides up into place */
+            pointer-events: all;
+        }
+
+        .login-title {
+            font-weight: 600;
+            font-size: 28px;
+            text-align: center;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Form Inputs */
+        .form-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .custom-input {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            border-radius: 12px;
+            padding: 12px 16px;
+            width: 100%;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .custom-input:focus {
+            border-color: rgba(230, 184, 0, 0.5);
+            background: rgba(0, 0, 0, 0.4);
+            box-shadow: 0 0 15px rgba(230, 184, 0, 0.1);
+        }
+
+        /* --- ROLE TOGGLE (3 PANELS) --- */
+        .role-toggle {
+            display: flex;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            gap: 2px;
+        }
+
+        .role-toggle input[type="radio"] {
+            display: none;
+        }
+
+        .role-toggle label {
+            flex: 1;
+            text-align: center;
+            padding: 8px 5px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .role-toggle input[type="radio"]:checked + label {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        /* Sign In Button */
+        .btn-signin {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 100%);
+            color: #121417;
+            font-weight: 600;
+            font-size: 15px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 10px;
+        }
+
+        .btn-signin:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(230, 184, 0, 0.3);
+        }
+
+        .btn-signin:active {
+            transform: translateY(0);
+        }
+        
+        .create-account-text {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        
+        .create-account-text a {
+            color: var(--gold-light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .create-account-text a:hover {
+            color: var(--gold);
+            text-decoration: underline;
+        }
+        
+        .register-form {
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body data-on="false">
+    <div class="particles">
+        <div class="star"></div><div class="star"></div><div class="star"></div>
+        <div class="star"></div><div class="star"></div><div class="star"></div>
+        <div class="star"></div><div class="star"></div><div class="star"></div>
+        <div class="star"></div><div class="star"></div><div class="star"></div>
+        <div class="star"></div><div class="star"></div><div class="star"></div>
+        <div class="star"></div><div class="star"></div><div class="star"></div>
+        <div class="star"></div><div class="star"></div>
+    </div>
+
+    <div class="container vh-100 d-flex align-items-center justify-content-center">
+        <div class="row w-100 align-items-center">
+            
+            <div class="col-12 col-md-6 d-flex justify-content-center mb-5 mb-md-0">
+                <div class="lamp-container" onclick="toggleLamp()" style="cursor: pointer;">
+                    <svg class="lamp-svg" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="100" cy="110" r="70" class="bulb-glow" />
+                        <rect x="95" y="100" width="10" height="180" fill="#a0a0a0" rx="3"/>
+                        <path d="M50 280 h100 c10 0 10 20 0 20 h-100 c-10 0 -10 -20 0 -20 Z" fill="#d0d0d0"/>
+                        <path class="lamp-shade" d="M30 110 C 30 50, 170 50, 170 110 Z" fill="#e0e0e0" style="transition: fill 0.4s ease, filter 0.4s ease;"/>
+                        
+                        <g class="pull-string">
+                            <line x1="130" y1="110" x2="130" y2="180" stroke="#777" stroke-width="2"/>
+                            <circle cx="130" cy="185" r="7" fill="#c9a96e"/>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 d-flex justify-content-center">
+                <div class="login-wrapper" id="loginForm">
+                    <h2 class="login-title" id="dynamicTitle">NESTARA</h2>
+                    
+                    <div class="role-toggle">
+                        <input type="radio" name="userRole" id="roleCustomer" value="customer" checked>
+                        <label for="roleCustomer">Customer</label>
+                        
+                        <input type="radio" name="userRole" id="roleSeller" value="seller">
+                        <label for="roleSeller">Seller</label>
+
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Username / Email</label>
+                        <input type="text" id="loginEmail" class="custom-input" placeholder="e.g. contact@luxefurnish.com">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Password</label>
+                        <input type="password" id="loginPassword" class="custom-input" placeholder="••••••••">
+                    </div>
+
+                    <button class="btn-signin" onclick="handleLogin()">Sign In</button>
+                    
+                    <p class="create-account-text">
+                        Don't have an account? 
+                        <a href="#" onclick="showRegisterForm(event)">Create Account</a>
+                    </p>
+                    
+                    <div class="register-form" id="registerForm" style="display: none;">
+                        <h2 class="login-title">Create Account</h2>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" id="registerName" class="custom-input" placeholder="Enter your name">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" id="registerEmail" class="custom-input" placeholder="Enter your email">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" id="registerPassword" class="custom-input" placeholder="Create password">
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password" class="custom-input" placeholder="Confirm password">
+                        </div>
+                        
+                        <button class="btn-signin" onclick="handleRegister()">Register</button>
+                        
+                        <p class="create-account-text">
+                            Already have an account? 
+                            <a href="#" onclick="showLoginForm(event)">Sign In</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let isOn = false;
+        const body = document.body;
+        const loginForm = document.getElementById("loginForm");
+
+        // Dynamic Title Logic based on Panel Choice
+        const roleRadios = document.querySelectorAll('input[name="userRole"]');
+        const dynamicTitle = document.getElementById('dynamicTitle');
+
+        roleRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                console.log('Role changed to: ' + e.target.value);
+            });
+        });
+
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const audioCtx = new AudioContext();
+
+        function playClickSound() {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            oscillator.type = 'square';
+            oscillator.frequency.setValueAtTime(150, audioCtx.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.05);
+            
+            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.05);
+        }
+
+        function toggleLamp() {
+            isOn = !isOn;
+            playClickSound(); 
+            
+            body.setAttribute("data-on", isOn);
+            
+            if (isOn) {
+                loginForm.classList.add("active");
+                gsap.to("body", { backgroundColor: "#1c1f24", duration: 0.6 });
+            } else {
+                loginForm.classList.remove("active");
+                gsap.to("body", { backgroundColor: "#121417", duration: 0.6 });
+            }
+        }
+
+        async function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const role = document.querySelector('input[name="userRole"]:checked').value;
+            
+            if (!email || !password) {
+                alert('Please enter email and password');
+                return;
+            }
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, role })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    // Save token and user
+                    localStorage.setItem('eco_token', result.token);
+                    localStorage.setItem('eco_user', JSON.stringify(result.user));
+                    
+                    // Redirect based on the selected role
+                    if (role === 'seller') {
+                        window.location.href = 'seller/dashboard.html';
+                    } else {
+                        window.location.href = 'index.html'; // Customer dashboard/store
+                    }
+                } else {
+                    alert(result.message || 'Login failed');
+                }
+            } catch (error) {
+                alert('Login error: ' + error.message);
+            }
+        }
+        
+        async function handleRegister() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const selectedRole = document.querySelector('input[name="userRole"]:checked').value;
+            const role = selectedRole === 'seller' ? 'seller' : 'customer';
+            
+            if (!name || !email || !password) {
+                alert('Please fill all fields');
+                return;
+            }
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/auth/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password, role: role })
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert('Registration successful! Please login.');
+                    showLoginForm(event);
+                } else {
+                    alert(result.message || 'Registration failed');
+                }
+            } catch (error) {
+                alert('Registration error: ' + error.message);
+            }
+        }
+        
+        function showRegisterForm(event) {
+            if(event) event.preventDefault();
+            document.getElementById('loginForm').querySelector('.role-toggle').style.display = 'none';
+            document.getElementById('loginForm').querySelector('.mb-3').style.display = 'none';
+            document.getElementById('loginForm').querySelector('.mb-4').style.display = 'none';
+            document.querySelector('.btn-signin').style.display = 'none';
+            document.querySelector('.create-account-text').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+        }
+        
+        function showLoginForm(event) {
+            if(event) event.preventDefault();
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('loginForm').querySelector('.role-toggle').style.display = 'flex';
+            document.getElementById('loginForm').querySelectorAll('.mb-3, .mb-4').forEach(el => el.style.display = 'block');
+            document.querySelector('.btn-signin').style.display = 'block';
+            document.querySelector('.create-account-text').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Products - NESTARA Seller Panel</title>
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --bg-panel: #1a1a1a;
+            --bg-card: #222222;
+            --gold: #d4af37;
+            --gold-hover: #b5952f;
+            --text-main: #f5f5f5;
+            --text-muted: #aaaaaa;
+            --border-color: #333333;
+            --danger: #e74c3c;
+            --danger-bg: rgba(231, 76, 60, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background-color: var(--bg-panel);
+            border-right: 1px solid var(--border-color);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 24px;
+            letter-spacing: 4px;
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 40px;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        .nav-link {
+            padding: 15px 25px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--gold);
+            background-color: rgba(212, 175, 55, 0.1);
+            border-left: 3px solid var(--gold);
+        }
+
+        .logout-btn {
+            color: var(--danger);
+            border-top: 1px solid var(--border-color);
+            margin-top: auto;
+        }
+
+        .logout-btn:hover {
+            color: #fff;
+            background-color: rgba(231, 76, 60, 0.1);
+            border-left-color: var(--danger);
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .header-top h1 {
+            font-family: 'Times New Roman', Times, serif;
+            font-weight: normal;
+            font-size: 36px;
+        }
+
+        .btn-add-new {
+            background-color: var(--gold);
+            color: var(--bg-dark);
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-add-new:hover {
+            background-color: var(--gold-hover);
+        }
+
+        /* Filters Section */
+        .filters-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        .filter-groups {
+            display: flex;
+            gap: 40px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .filter-label {
+            font-size: 14px;
+            color: var(--text-main);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 6px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--text-muted);
+            color: var(--text-main);
+        }
+
+        .filter-btn.active {
+            background-color: var(--gold);
+            color: var(--bg-dark);
+            border-color: var(--gold);
+        }
+
+        .total-products {
+            color: var(--text-main);
+            font-size: 15px;
+        }
+
+        /* Product Grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .product-card {
+            background-color: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            transition: opacity 0.3s;
+        }
+
+        .image-container {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            background-color: #eee;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background-color: var(--gold);
+            color: var(--bg-dark);
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 2px;
+        }
+
+        .badge.offer {
+            right: 10px;
+            left: auto;
+            background-color: #f39c12;
+            color: #fff;
+        }
+
+        .card-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .product-title {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 20px;
+            margin-bottom: 8px;
+            color: var(--text-main);
+            font-weight: normal;
+        }
+
+        .product-stock {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .price-container {
+            font-size: 18px;
+            color: var(--gold);
+        }
+
+        .price-container .original-price {
+            font-size: 14px;
+            color: var(--text-muted);
+            text-decoration: line-through;
+            margin-left: 5px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-action {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: var(--text-muted);
+        }
+
+        .btn-action svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        .btn-edit:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            background-color: rgba(212, 175, 55, 0.1);
+        }
+
+        .btn-delete:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+            background-color: var(--danger-bg);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none; /* Hidden by default */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--bg-panel);
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            width: 400px;
+            max-width: 90%;
+            position: relative;
+        }
+
+        .modal-header {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: var(--gold);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group input {
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: var(--gold);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn-cancel {
+            background-color: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-cancel:hover {
+            color: var(--text-main);
+            border-color: var(--text-main);
+        }
+
+        .btn-save {
+            background-color: var(--gold);
+            color: var(--bg-dark);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .btn-save:hover {
+            background-color: var(--gold-hover);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">NESTARA</div>
+        <a href="dashboard.html" class="nav-link">DASHBOARD</a>
+        <a href="orders.html" class="nav-link">ORDERS</a>
+        <a href="add-product.html" class="nav-link">ADD PRODUCT</a>
+        <a href="manage-products.html" class="nav-link active">MANAGE PRODUCTS</a>
+        <a href="offers.html" class="nav-link">OFFERS</a>
+        <a href="../customers/login.html" class="nav-link logout-btn" onclick="sellerLogout(event)">LOGOUT</a>
+    </div>
+
+    <div class="main-content">
+        
+        <div class="header-top">
+            <h1>Manage Your Collection</h1>
+            <a href="add-product.html" class="btn-add-new">Add New Product</a>
+        </div>
+
+        <div class="filters-container">
+            <div class="filter-groups">
+                <div class="filter-group">
+                    <span class="filter-label">Category</span>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active">ALL</button>
+                        <button class="filter-btn">Sofas</button>
+                        <button class="filter-btn">Chairs</button>
+                        <button class="filter-btn">Tables</button>
+                        <button class="filter-btn">Lighting</button>
+                        <button class="filter-btn">Storage</button>
+                        <button class="filter-btn">Beds</button>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <span class="filter-label">Room</span>
+                    <div class="filter-buttons">
+                        <button class="filter-btn">Living</button>
+                        <button class="filter-btn">Bedroom</button>
+                        <button class="filter-btn">Dining</button>
+                        <button class="filter-btn">Garden</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="total-products" id="totalProductCount">
+                Total Products: 3
+            </div>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+            
+            <div style="color:var(--text-muted);padding:32px;">Loading products...</div>
+            <div style="display:none">
+            <template>
+            <div class="product-card">
+                <div class="image-container">
+                    <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Green Velvet Sofa">
+                </div>
+                <div class="card-body">
+                    <h3 class="product-title">Green Velvet Chesterfield Sofa</h3>
+                    <p class="product-stock">Stock: 15</p>
+                    
+                    <div class="card-footer">
+                        <div class="price-container">
+                            $<span class="display-price">1800</span>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn-action btn-edit" title="Edit Product">
+                                <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+                            </button>
+                            <button class="btn-action btn-delete" title="Delete Product">
+                                <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </template>
+
+            <div class="product-card">
+                <div class="image-container">
+                    <span class="badge offer">OFFER: 20% OFF</span>
+                    <img src="https://images.unsplash.com/photo-1533090481720-856c6e3c1fdc?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Coffee Table">
+                </div>
+                <div class="card-body">
+                    <h3 class="product-title">Mirrored Brass Coffee Table</h3>
+                    <p class="product-stock">Stock: 1</p>
+                    
+                    <div class="card-footer">
+                        <div class="price-container">
+                            $<span class="display-price">760</span> <span class="original-price">$950</span>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn-action btn-edit" title="Edit Product">
+                                <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+                            </button>
+                            <button class="btn-action btn-delete" title="Delete Product">
+                                <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="image-container">
+                    <span class="badge">New</span>
+                    <img src="https://images.unsplash.com/photo-1505693314120-0d443867891c?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Dining Chair">
+                </div>
+                <div class="card-body">
+                    <h3 class="product-title">NESTARA Teak Dining Chair</h3>
+                    <p class="product-stock">Stock: 50</p>
+                    
+                    <div class="card-footer">
+                        <div class="price-container">
+                            $<span class="display-price">450</span>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn-action btn-edit" title="Edit Product">
+                                <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+                            </button>
+                            <button class="btn-action btn-delete" title="Delete Product">
+                                <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">Edit Product</div>
+            <div class="form-group">
+                <label>Product Name</label>
+                <input type="text" id="editTitleInput">
+            </div>
+            <div class="form-group">
+                <label>Stock Quantity</label>
+                <input type="number" id="editStockInput" min="0">
+            </div>
+            <div class="form-group">
+                <label>Main Price ($)</label>
+                <input type="number" id="editPriceInput" min="0" step="0.01">
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" id="btnCancelEdit">Cancel</button>
+                <button class="btn-save" id="btnSaveEdit">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const productGrid = document.getElementById('productGrid');
+            const totalCountDisplay = document.getElementById('totalProductCount');
+            const editModal = document.getElementById('editModal');
+            
+            // Modal Inputs
+            const titleInput = document.getElementById('editTitleInput');
+            const stockInput = document.getElementById('editStockInput');
+            const priceInput = document.getElementById('editPriceInput');
+            
+            let cardBeingEdited = null; // Keeps track of which card we are editing
+
+            // Function to update the total product count display
+            function updateTotalCount() {
+                const count = productGrid.querySelectorAll('.product-card').length;
+                totalCountDisplay.innerText = `Total Products: ${count}`;
+            }
+
+            // Listen for clicks on the entire grid (Event Delegation)
+            productGrid.addEventListener('click', (e) => {
+                const target = e.target;
+                
+                // --- DELETE LOGIC ---
+                // Check if user clicked the delete button or the SVG inside it
+                if (target.closest('.btn-delete')) {
+                    const card = target.closest('.product-card');
+                    const title = card.querySelector('.product-title').innerText;
+                    
+                    if (confirm(`Are you sure you want to delete "${title}"?`)) {
+                        card.style.opacity = '0'; // Smooth fade out
+                        setTimeout(() => {
+                            card.remove();
+                            updateTotalCount();
+                        }, 300);
+                    }
+                }
+
+                // --- EDIT LOGIC (Open Modal) ---
+                if (target.closest('.btn-edit')) {
+                    cardBeingEdited = target.closest('.product-card');
+                    
+                    // Extract current values from the card
+                    const currentTitle = cardBeingEdited.querySelector('.product-title').innerText;
+                    const currentStockText = cardBeingEdited.querySelector('.product-stock').innerText;
+                    const currentStock = currentStockText.replace('Stock: ', '');
+                    const currentPrice = cardBeingEdited.querySelector('.display-price').innerText;
+
+                    // Populate modal inputs
+                    titleInput.value = currentTitle;
+                    stockInput.value = currentStock;
+                    priceInput.value = currentPrice;
+
+                    // Show Modal
+                    editModal.style.display = 'flex';
+                }
+            });
+
+            // --- SAVE EDIT LOGIC ---
+            document.getElementById('btnSaveEdit').addEventListener('click', () => {
+                if (cardBeingEdited) {
+                    // Apply new values back to the card
+                    cardBeingEdited.querySelector('.product-title').innerText = titleInput.value;
+                    cardBeingEdited.querySelector('.product-stock').innerText = `Stock: ${stockInput.value}`;
+                    cardBeingEdited.querySelector('.display-price').innerText = priceInput.value;
+                    
+                    // Hide Modal
+                    editModal.style.display = 'none';
+                    cardBeingEdited = null;
+                }
+            });
+
+            // --- CANCEL EDIT LOGIC ---
+            document.getElementById('btnCancelEdit').addEventListener('click', () => {
+                editModal.style.display = 'none';
+                cardBeingEdited = null;
+            });
+
+            // Close modal if user clicks outside the modal content area
+            editModal.addEventListener('click', (e) => {
+                if (e.target === editModal) {
+                    editModal.style.display = 'none';
+                    cardBeingEdited = null;
+                }
+            });
+        });
+    </script>
+    <script>
+        function sellerLogout(event) {
+            event.preventDefault();
+            localStorage.removeItem('eco_token');
+            localStorage.removeItem('eco_user');
+            window.location.href = '../customers/login.html';
+        }
+
+        (function apiManageProducts() {
+            const API = 'http://localhost:5000/api';
+            const token = localStorage.getItem('eco_token');
+            const currentUser = JSON.parse(localStorage.getItem('eco_user') || 'null');
+            if (!token || currentUser?.role !== 'seller') window.location.href = '../customers/login.html';
+            const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+            const grid = document.getElementById('productGrid');
+            const count = document.getElementById('totalProductCount');
+
+            async function loadProducts() {
+                grid.innerHTML = '<div style="color:var(--text-muted);padding:32px;">Loading products...</div>';
+                try {
+                    const res = await fetch(API + '/products', { headers });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.message || 'Failed to load products');
+                    const products = data.products || [];
+                    count.textContent = 'Total Products: ' + products.length;
+                    grid.innerHTML = products.map((p) => `
+                        <div class="product-card" data-id="${p.id}">
+                            <div class="image-container">
+                                ${p.isOnSale ? `<span class="badge offer">OFFER: ${p.discount || 0}% OFF</span>` : ''}
+                                <img src="${p.image || ''}" alt="${p.name}">
+                            </div>
+                            <div class="card-body">
+                                <h3 class="product-title">${p.name}</h3>
+                                <p class="product-stock">Stock: ${p.stock || 0}</p>
+                                <div class="card-footer">
+                                    <div class="price-container">₹<span class="display-price">${Number(p.price || 0).toLocaleString('en-IN')}</span></div>
+                                    <div class="action-buttons">
+                                        <button class="btn-action btn-edit" onclick="editProductApi('${p.id}')">Edit</button>
+                                        <button class="btn-action btn-delete" onclick="deleteProductApi('${p.id}')">Delete</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`).join('') || '<div style="color:var(--text-muted);padding:32px;">No products yet.</div>';
+                } catch (error) {
+                    grid.innerHTML = `<div style="color:var(--danger);padding:32px;">${error.message}</div>`;
+                }
+            }
+
+            window.editProductApi = (id) => {
+                localStorage.setItem('editProductId', id);
+                window.location.href = 'add-product.html';
+            };
+
+            window.deleteProductApi = async (id) => {
+                if (!confirm('Delete this product?')) return;
+                await fetch(API + '/products/' + id, { method: 'DELETE', headers });
+                loadProducts();
+            };
+
+            document.addEventListener('DOMContentLoaded', loadProducts);
+            loadProducts();
+        })();
+    </script>
+</body>
+</html>

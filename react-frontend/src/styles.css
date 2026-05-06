@@ -1,0 +1,20 @@
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+}
+
+.react-loader {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #0d0d0d;
+  color: #c9a96e;
+  font-family: Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}

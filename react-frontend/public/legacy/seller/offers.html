@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offers - NESTARA Seller Panel</title>
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --bg-panel: #1e1e1e;
+            --bg-card: #2a2a2a;
+            --gold: #d4af37;
+            --gold-hover: #b5952f;
+            --text-main: #f5f5f5;
+            --text-muted: #aaaaaa;
+            --border-color: #333333;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background-color: var(--bg-panel);
+            border-right: 1px solid var(--border-color);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            font-size: 24px;
+            letter-spacing: 4px;
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 40px;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        .nav-link {
+            padding: 15px 25px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--gold);
+            background-color: rgba(212, 175, 55, 0.1);
+            border-left: 3px solid var(--gold);
+        }
+
+        .logout-btn {
+            color: var(--danger);
+            border-top: 1px solid var(--border-color);
+            margin-top: auto;
+        }
+
+        .logout-btn:hover {
+            color: #fff;
+            background-color: rgba(231, 76, 60, 0.1);
+            border-left-color: var(--danger);
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        .header h1 {
+            font-family: 'Times New Roman', Times, serif;
+            font-weight: normal;
+            font-size: 32px;
+        }
+
+        /* Offers Grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .product-card {
+            background-color: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            background-color: #333;
+            object-fit: cover;
+        }
+
+        .product-details {
+            padding: 20px;
+        }
+
+        .product-title {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .product-price {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        /* Offer Controls */
+        .offer-controls {
+            background-color: #222;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px dashed var(--border-color);
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 20px;
+        }
+
+        .switch input { 
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #555;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--gold);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        .discount-input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .discount-input-group input {
+            width: 100%;
+            padding: 8px;
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            color: white;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .discount-input-group input:focus {
+            border-color: var(--gold);
+        }
+
+        .btn-apply {
+            background-color: var(--gold);
+            color: var(--bg-dark);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        .btn-apply:hover {
+            background-color: var(--gold-hover);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">NESTARA</div>
+        <a href="dashboard.html" class="nav-link">DASHBOARD</a>
+        <a href="orders.html" class="nav-link">ORDERS</a>
+        <a href="add-product.html" class="nav-link">ADD PRODUCT</a>
+        <a href="manage-products.html" class="nav-link">MANAGE PRODUCTS</a>
+        <a href="offers.html" class="nav-link active">OFFERS</a>
+        <a href="../customers/login.html" class="nav-link logout-btn" onclick="sellerLogout(event)">LOGOUT</a>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>Manage Product Offers</h1>
+            <p style="color: var(--text-muted);">Active Offers: 1</p>
+        </div>
+
+        <div class="product-grid" id="offersGrid">
+            <div style="color:var(--text-muted);padding:32px;">Loading products...</div>
+            <div style="display:none">
+            <template>
+            <div class="product-card">
+                <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60" alt="Green Velvet Sofa" class="product-image">
+                <div class="product-details">
+                    <h3 class="product-title">Green Velvet Chesterfield Sofa</h3>
+                    <p class="product-price">Base Price: $1800</p>
+                    
+                    <div class="offer-controls">
+                        <div class="toggle-container">
+                            <span>Enable Offer</span>
+                            <label class="switch">
+                                <input type="checkbox">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="discount-input-group">
+                            <input type="number" placeholder="Discount %" min="1" max="99">
+                            <button class="btn-apply">Save</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </template>
+
+            <div class="product-card">
+                <img src="https://images.unsplash.com/photo-1533090481720-856c6e3c1fdc?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=60" alt="Coffee Table" class="product-image">
+                <div class="product-details">
+                    <h3 class="product-title">Mirrored Brass Coffee Table</h3>
+                    <p class="product-price">Base Price: $950 <br> <span style="color: var(--gold);">Current Sale: $760</span></p>
+                    
+                    <div class="offer-controls">
+                        <div class="toggle-container">
+                            <span>Enable Offer</span>
+                            <label class="switch">
+                                <input type="checkbox" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="discount-input-group">
+                            <input type="number" value="20" min="1" max="99">
+                            <button class="btn-apply">Save</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function sellerLogout(event) {
+            event.preventDefault();
+            localStorage.removeItem('eco_token');
+            localStorage.removeItem('eco_user');
+            window.location.href = '../customers/login.html';
+        }
+
+        (function apiOffers() {
+            const API = 'http://localhost:5000/api';
+            const token = localStorage.getItem('eco_token');
+            const currentUser = JSON.parse(localStorage.getItem('eco_user') || 'null');
+            if (!token || currentUser?.role !== 'seller') window.location.href = '../customers/login.html';
+            const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+            const grid = document.getElementById('offersGrid');
+            const activeText = document.querySelector('.header p');
+
+            async function loadOffers() {
+                grid.innerHTML = '<div style="color:var(--text-muted);padding:32px;">Loading products...</div>';
+                try {
+                    const res = await fetch(API + '/products', { headers });
+                    const data = await res.json();
+                    const products = data.products || [];
+                    activeText.textContent = 'Active Offers: ' + products.filter((p) => p.isOnSale).length;
+                    grid.innerHTML = products.map((p) => `
+                        <div class="product-card">
+                            <img src="${p.image || ''}" alt="${p.name}" class="product-image">
+                            <div class="product-details">
+                                <h3 class="product-title">${p.name}</h3>
+                                <p class="product-price">Base Price: ₹${Number(p.price || 0).toLocaleString('en-IN')} ${p.isOnSale ? `<br><span style="color: var(--gold);">Discount: ${p.discount || 0}%</span>` : ''}</p>
+                                <div class="offer-controls">
+                                    <div class="toggle-container"><span>Enable Offer</span><label class="switch"><input type="checkbox" ${p.isOnSale ? 'checked' : ''} onchange="saveOfferApi('${p.id}')"><span class="slider"></span></label></div>
+                                    <div class="discount-input-group"><input id="discount-${p.id}" type="number" value="${p.discount || 0}" min="0" max="99"><button class="btn-apply" onclick="saveOfferApi('${p.id}')">Save</button></div>
+                                </div>
+                            </div>
+                        </div>`).join('') || '<div style="color:var(--text-muted);padding:32px;">No products yet.</div>';
+                } catch (error) {
+                    grid.innerHTML = `<div style="color:var(--danger);padding:32px;">${error.message}</div>`;
+                }
+            }
+
+            window.saveOfferApi = async (id) => {
+                const discount = Number(document.getElementById('discount-' + id)?.value || 0);
+                await fetch(API + '/products/' + id, {
+                    method: 'PUT',
+                    headers,
+                    body: JSON.stringify({ isOnSale: discount > 0, discount })
+                });
+                loadOffers();
+            };
+
+            document.addEventListener('DOMContentLoaded', loadOffers);
+            loadOffers();
+        })();
+    </script>
+</body>
+</html>

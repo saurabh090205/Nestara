@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders - NESTARA Seller Panel</title>
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --bg-panel: #1e1e1e;
+            --bg-card: #2a2a2a;
+            --gold: #d4af37;
+            --gold-hover: #b5952f;
+            --text-main: #f5f5f5;
+            --text-muted: #aaaaaa;
+            --border-color: #333333;
+            
+            /* Status Colors */
+            --status-pending: #f39c12;
+            --status-shipped: #3498db;
+            --status-delivered: #2ecc71;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background-color: var(--bg-panel);
+            border-right: 1px solid var(--border-color);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            font-size: 24px;
+            letter-spacing: 4px;
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 40px;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        .nav-link {
+            padding: 15px 25px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--gold);
+            background-color: rgba(212, 175, 55, 0.1);
+            border-left: 3px solid var(--gold);
+        }
+
+        .logout-btn {
+            color: var(--danger);
+            border-top: 1px solid var(--border-color);
+            margin-top: auto;
+        }
+
+        .logout-btn:hover {
+            color: #fff;
+            background-color: rgba(231, 76, 60, 0.1);
+            border-left-color: var(--danger);
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        .header h1 {
+            font-family: 'Times New Roman', Times, serif;
+            font-weight: normal;
+            font-size: 32px;
+        }
+
+        /* Orders Table Styles */
+        .orders-container {
+            background-color: var(--bg-panel);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--bg-card);
+            color: var(--text-muted);
+            padding: 15px 20px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Product Cell */
+        .product-cell {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .product-thumb {
+            width: 50px;
+            height: 50px;
+            border-radius: 4px;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+        }
+
+        .product-info h4 {
+            font-size: 14px;
+            margin-bottom: 4px;
+            font-weight: normal;
+        }
+
+        .product-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Status Badge & Select */
+        .status-select {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 6px 10px;
+            border-radius: 4px;
+            outline: none;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .status-select:focus {
+            border-color: var(--gold);
+        }
+
+        /* Status Colors applied via CSS based on value */
+        .status-select option[value="pending"] { color: var(--status-pending); }
+        .status-select option[value="shipped"] { color: var(--status-shipped); }
+        .status-select option[value="delivered"] { color: var(--status-delivered); }
+
+        .btn-view {
+            background-color: transparent;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-view:hover {
+            background-color: var(--gold);
+            color: var(--bg-dark);
+        }
+
+        .customer-name {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">NESTARA</div>
+        <a href="dashboard.html" class="nav-link">DASHBOARD</a>
+        <a href="orders.html" class="nav-link active">ORDERS</a>
+        <a href="add-product.html" class="nav-link">ADD PRODUCT</a>
+        <a href="manage-products.html" class="nav-link">MANAGE PRODUCTS</a>
+        <a href="offers.html" class="nav-link">OFFERS</a>
+        <a href="../customers/login.html" class="nav-link logout-btn" onclick="sellerLogout(event)">LOGOUT</a>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>Customer Orders</h1>
+            <p style="color: var(--text-muted);">Total Orders: 24</p>
+        </div>
+
+        <div class="orders-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Product Details</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="sellerOrdersBody">
+                    <tr><td colspan="7" style="text-align:center;color:var(--text-muted);">Loading orders...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function sellerLogout(event) {
+            event.preventDefault();
+            localStorage.removeItem('eco_token');
+            localStorage.removeItem('eco_user');
+            window.location.href = '../customers/login.html';
+        }
+
+        (function apiSellerOrders() {
+            const API = 'http://localhost:5000/api';
+            const token = localStorage.getItem('eco_token');
+            const currentUser = JSON.parse(localStorage.getItem('eco_user') || 'null');
+            if (!token || currentUser?.role !== 'seller') window.location.href = '../customers/login.html';
+            const headers = { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+            const body = document.getElementById('sellerOrdersBody');
+            const money = (v) => '₹' + Number(v || 0).toLocaleString('en-IN');
+
+            async function loadOrders() {
+                body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">Loading orders...</td></tr>';
+                try {
+                    const res = await fetch(API + '/orders/seller', { headers });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.message || 'Failed to load orders');
+                    const orders = data.orders || [];
+                    body.innerHTML = orders.map((order) => {
+                        const first = order.items?.[0] || {};
+                        return `
+                            <tr>
+                                <td style="color: var(--text-muted);">#${order.orderNumber || String(order.id).slice(-8).toUpperCase()}</td>
+                                <td><div class="product-cell"><img src="${first.image || ''}" alt="${first.name || ''}" class="product-thumb"><div class="product-info"><h4>${first.name || 'Order items'}</h4><p>${order.items?.length || 0} item(s)</p></div></div></td>
+                                <td><div class="customer-name">${order.shipping?.name || 'Customer'}</div><div style="font-size: 12px; color: var(--text-muted);">${order.shipping?.phone || ''}</div></td>
+                                <td>${new Date(order.createdAt).toLocaleDateString()}</td>
+                                <td style="color: var(--gold);">${money(order.totalAmount)}</td>
+                                <td><select class="status-select" onchange="updateOrderStatusApi('${order.id}', this.value)"><option value="pending" ${order.status === 'pending' ? 'selected' : ''}>Pending</option><option value="confirmed" ${order.status === 'confirmed' ? 'selected' : ''}>Confirmed</option><option value="shipped" ${order.status === 'shipped' ? 'selected' : ''}>Shipped</option><option value="delivered" ${order.status === 'delivered' ? 'selected' : ''}>Delivered</option></select></td>
+                                <td><button class="btn-view">Details</button></td>
+                            </tr>`;
+                    }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">No orders yet</td></tr>';
+                } catch (error) {
+                    body.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--danger);">${error.message}</td></tr>`;
+                }
+            }
+
+            window.updateOrderStatusApi = async (id, status) => {
+                await fetch(API + '/orders/' + id + '/status', { method: 'PATCH', headers, body: JSON.stringify({ status }) });
+                loadOrders();
+            };
+
+            document.addEventListener('DOMContentLoaded', loadOrders);
+            loadOrders();
+        })();
+    </script>
+</body>
+</html>
